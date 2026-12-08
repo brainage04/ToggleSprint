@@ -55,12 +55,12 @@
   "engine": "CYCLES",
   "device": "CPU",
   "samples": 64,
-  "render_duration_seconds": 41.37585043799481,
+  "render_duration_seconds": 31.25372407399118,
   "resolution": [
     1024,
     1024
   ],
-  "png_sha256": "6c082fede726e89e94eb1200fc338d07aed7961aa161ac91ea7de763e70aafc0",
+  "png_sha256": "3390b48633b915af48dd5a4d77d82d53e3ad0a9a6359a1d3fa71f477f1edd419",
   "decoded_png_sampled_variance": 0.04068022479165693,
   "packed_textures": 3,
   "script": "toggle-sprint-2.py",
