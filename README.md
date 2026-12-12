@@ -2,7 +2,7 @@
 
 Toggle Sprint is a client-side Forge mod for Minecraft 1.8.9 that adds toggle sprint, toggle sneak, heads-up display (HUD) elements, waypoints and enchantment tools.
 
-Motion and Entity are off by default, and every element's content can be configured in the config editor.
+Motion and Entity are off by default, and elements can be configured in the config editor.
 
 ## Features
 
@@ -20,14 +20,14 @@ Motion and Entity are off by default, and every element's content can be configu
 - **Toggle Sprint HUD**: walking, sneaking or sprinting state (vanilla or toggled), plus optional internal debug values
 - **Armour Info HUD**: durability, names or icons of armour and held item
 - **Keystrokes HUD**: WASD, Space, mouse buttons and clicks per second
-- **Enchant Info HUD**: held item's name, enchantments (with max level after any below max) and "Missing:" list of remaining non-blacklisted enchantments (conflicting enchantments grouped on one line, e.g. `Fortune III / Silk Touch`)
+- **Enchant Info HUD**: held item's name, enchantments (with max level after any below max) and "Missing:" list of remaining non-blacklisted enchantments (conflicting enchantments grouped on one line, e.g. `Fortune III / Silk Touch`, default blacklist hides Blast Protection, Smite, Knockback and similar choices)
 - **Status Effect HUD**: active status effects with icons, levels and remaining durations
 - **Fishing HUD**: chance of catching fish, treasure or junk with the held rod while a bobber is out
 
 ### Tools
 
-- **Waypoints**: per-world coloured waypoints with a distance-widening beacon beam, spinning gem + ground pulse when near, and fixed-size through-wall name/distance label (beyond 16 blocks only the looked-at waypoint shows its name), plus a built-in hideable World Centre waypoint at 0, 63, 0
-- **Enchant Info tooltips**: bold tooltip lines for enchantments at their maximum level, with a configurable default blacklist for unwanted enchantments (such as Blast Protection, Smite and Knockback)
+- **Waypoints**: per-world coloured waypoints with a distance-widening beacon beam, spinning gem + ground pulse when near, and fixed-size through-wall name/distance label (beyond 16 blocks only the looked-at waypoint shows its name), plus a built-in white World Centre waypoint at 0, 63, 0 listed first on Manage Waypoints where it can be hidden or shown but not edited or deleted
+- **Enchant Info tooltips**: bold tooltip lines for enchantments at their maximum level
 
 ## Requirements
 
@@ -43,7 +43,7 @@ Motion and Entity are off by default, and every element's content can be configu
 - `/waypoints add <name> [<x> <y> <z>]`, `/waypoints remove <name>`, `/waypoints list` - add, remove and list waypoints (quote names with spaces, up to 64 characters without formatting codes, quotes or control characters)
 - `B` (Create Waypoint) - creates a waypoint where you stand, named "Waypoint 1", "Waypoint 2", and so on
 - `/getenchants [<item>]` - lists non-blacklisted enchantments the held or given item can get, grouping conflicting enchantments
-- `/getenchantinfo <enchantment>` - shows an enchantment's ID, maximum level, conflicts and applicable items (accepts ID such as `minecraft:fortune` or `fortune`, name, or partial name, ignoring case)
+- `/getenchantinfo <enchantment>` - shows an enchantment's ID, maximum level, conflicts and applicable items (accepts ID such as `minecraft:fortune` or `fortune`, name, or partial name which lists every match, ignoring case)
 - `/blacklistedenchants add <enchantment>`, `/blacklistedenchants remove <enchantment>`, `/blacklistedenchants query` - edits and shows the Enchant Info blacklist
 - `/fullbright <amount>` - sets ambient light from -1 to 1 (0 turns it off)
 - `Right Ctrl` (Toggle Sprint) - turns toggle sprint on or off
@@ -118,7 +118,7 @@ Every HUD element shares Core Settings (Enabled, X Coordinate, Y Coordinate, Ele
 
 </details>
 
-<details><summary>Inventory Trackers</summary>
+<details><summary>(Inventory Trackers)</summary>
 
 - **Armour Info HUD - Prefix Format**: icon or name prefix
 - **Armour Info HUD - Show Durability Bar**: shows durability bar when Prefix Format is Icon
@@ -178,7 +178,7 @@ Sister mod for Minecraft 26.3 Fabric and NeoForge: [BrainageHUD](https://github.
 
 ## Credits
 
-Config UI and template credits: hannibal002, Moulberry and nea89 ([MoulConfig](https://github.com/NotEnoughUpdates/MoulConfig) and the Kotlin standard library are bundled).
+Credits: hannibal002, Moulberry and nea89 ([MoulConfig](https://github.com/NotEnoughUpdates/MoulConfig) and the Kotlin standard library are bundled).
 
 ## Documentation
 
