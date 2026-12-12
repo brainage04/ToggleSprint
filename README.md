@@ -1,92 +1,190 @@
 # Toggle Sprint
 
-Toggle Sprint is a client-side Forge mod for Minecraft 1.8.9 that adds toggle sprint and toggle sneak, useful heads-up display (HUD) elements, waypoints and enchantment tools.
+Toggle Sprint is a client-side Forge mod for Minecraft 1.8.9 that adds toggle sprint, toggle sneak, heads-up display (HUD) elements, waypoints and enchantment tools.
+
+Motion and Entity are off by default, and every element's content can be configured in the config editor.
 
 ## Features
 
 ### HUD elements
 
-- **Position HUD**: block position, position within the chunk, the C and E counters, the direction you face (including +/- X/Z), rotation, light levels and biome. Rotation can include the unwrapped "true" yaw, or show only while you hold an axe, a hoe or a Hypixel SkyBlock farming tool.
-- **Network HUD**: ping and TPS, each of which can be turned off, optionally coloured from green (good) to red (bad). TPS is measured from the game time the server reports each second.
-- **Performance HUD**: FPS, RAM usage, CPU usage, GPU usage and GPU frame time.
-- **Date/Time HUD**: date, time (12 or 24 hour) and timezone.
-- **Motion HUD**: your speed on each axis and your horizontal speed in blocks per second, optionally also in blocks per tick. It measures how far you actually moved, so it stays accurate when you are blocked or riding something.
-- **Entity HUD**: how many entities are loaded, grouped into creatures, water creatures, ambient mobs, monsters and others.
-- **Projectile HUD**: how many arrows, snowballs, eggs and ender pearls you carry, optionally per slot.
-- **Food HUD**: how much of each food you carry, optionally per slot.
-- **Reach HUD**: the name, distance and coordinates of the block or entity you are looking at.
-- **Toggle Sprint HUD**: whether you are walking, sneaking or sprinting, and whether that is vanilla or toggled. It can also show the toggle setting and the key state, for debugging.
-- **Armour Info HUD**: durability, names or icons of your armour and the held item.
-- **Keystrokes HUD**: WASD, Space and the mouse buttons as they are pressed, and your clicks per second.
-- **Enchant Info HUD**: the held item's enchantments and the enchantments it could still get.
-- **Status Effect HUD**: your active status effects with their icons, levels and how long each has left.
-- **Fishing HUD**: while your bobber is out, the chance of catching a fish, treasure or junk with the rod you hold.
+- **Position HUD**: block position, position within the chunk, C and E counters, facing direction (including +/- X/Z), rotation (optionally unwrapped "true" yaw or only while holding an axe, a hoe or a Hypixel SkyBlock farming tool), light levels and biome
+- **Network HUD**: ping + TPS (each toggleable, optionally coloured from green to red)
+- **Performance HUD**: FPS, RAM usage, CPU usage, GPU usage and GPU frame time
+- **Date/Time HUD**: date, time (12/24 hour) and timezone
+- **Motion HUD**: speed on each axis and horizontal speed in blocks per second (optionally blocks per tick), accurate when blocked or riding
+- **Entity HUD**: loaded entity counts grouped into creatures, water creatures, ambient mobs, monsters and others
+- **Projectile HUD**: carried arrows, snowballs, eggs and ender pearls, optionally per slot
+- **Food HUD**: carried food counts, optionally per slot
+- **Reach HUD**: name, distance and coordinates of the looked-at block or entity
+- **Toggle Sprint HUD**: walking, sneaking or sprinting state (vanilla or toggled), plus optional internal debug values
+- **Armour Info HUD**: durability, names or icons of armour and held item
+- **Keystrokes HUD**: WASD, Space, mouse buttons and clicks per second
+- **Enchant Info HUD**: held item's name, enchantments (with max level after any below max) and "Missing:" list of remaining non-blacklisted enchantments (conflicting enchantments grouped on one line, e.g. `Fortune III / Silk Touch`)
+- **Status Effect HUD**: active status effects with icons, levels and remaining durations
+- **Fishing HUD**: chance of catching fish, treasure or junk with the held rod while a bobber is out
 
-Motion and Entity are off by default; turn them on in the config editor. Every element's content can be configured.
+### Tools
 
-### Waypoints
+- **Waypoints**: per-world coloured waypoints with a distance-widening beacon beam, spinning gem + ground pulse when near, and fixed-size through-wall name/distance label (beyond 16 blocks only the looked-at waypoint shows its name), plus a built-in hideable World Centre waypoint at 0, 63, 0
+- **Enchant Info tooltips**: bold tooltip lines for enchantments at their maximum level, with a configurable default blacklist for unwanted enchantments (such as Blast Protection, Smite and Knockback)
 
-Waypoints are saved per world (singleplayer save or server address) in `config/togglesprint/waypoints.json`. Each visible waypoint in your current dimension is drawn in the world, in its own colour:
+## Requirements
 
-- A beacon beam through the whole height of the world, which widens with distance so it can be found from far away.
-- A spinning gem hovering above the spot, with a pulse spreading over the ground below it when you are near.
-- A label with the name and distance, readable through walls. It keeps its size on screen however far away the waypoint is. Beyond 16 blocks, only the waypoint you look towards shows its name; the others show their distance.
+- Minecraft 1.8.9
+- Java 8+
+- Forge 11.15.1.2318+
 
-Every dimension also has a built-in "World Centre" waypoint at 0, 63, 0, white by default. It is listed first on the Manage Waypoints screen, where it can be hidden or shown but not edited or deleted. Its colour is World Centre Colour in the config.
+## Commands/Keybinds
 
-Each part can be turned off, and the label resized, under Waypoints in the config editor.
+- `/togglesprint`, `Enter` (Open Config) - opens the config editor
+- `/togglesprint gui`, `Numpad Plus` (Open Element Editor) - opens the HUD element editor
+- `/waypoints`, `U` (Manage Waypoints) - opens the Manage Waypoints screen to add, edit, hide/show and delete waypoints
+- `/waypoints add <name> [<x> <y> <z>]`, `/waypoints remove <name>`, `/waypoints list` - add, remove and list waypoints (quote names with spaces, up to 64 characters without formatting codes, quotes or control characters)
+- `B` (Create Waypoint) - creates a waypoint where you stand, named "Waypoint 1", "Waypoint 2", and so on
+- `/getenchants [<item>]` - lists non-blacklisted enchantments the held or given item can get, grouping conflicting enchantments
+- `/getenchantinfo <enchantment>` - shows an enchantment's ID, maximum level, conflicts and applicable items (accepts ID such as `minecraft:fortune` or `fortune`, name, or partial name, ignoring case)
+- `/blacklistedenchants add <enchantment>`, `/blacklistedenchants remove <enchantment>`, `/blacklistedenchants query` - edits and shows the Enchant Info blacklist
+- `/fullbright <amount>` - sets ambient light from -1 to 1 (0 turns it off)
+- `Right Ctrl` (Toggle Sprint) - turns toggle sprint on or off
+- `Right Shift` (Toggle Sneak) - turns toggle sneak on or off
+- `Inventory Stats` (unbound) - lists every occupied inventory slot in chat with its item, count and item data (damage, enchantments, custom name and so on)
 
-Waypoint names can be up to 64 characters and can't contain formatting codes, quotes or control characters.
+All keys are in the Toggle Sprint category of the controls screen.
 
-### Enchant Info
+## Config
 
-The Enchant Info HUD shows the held item's name, its enchantments (with the maximum level after any enchantment below it), then a "Missing:" list of the enchantments it could still get. Enchantments that cannot be combined share one line, e.g. `Fortune III / Silk Touch`. Blacklisted enchantments are never listed as missing; by default the blacklist holds the enchantments that are usually a worse choice (such as Blast Protection, Smite and Knockback). Each part can be turned off under Enchant Info HUD in the config editor.
+Settings are saved in `config/togglesprint/config.json`, and waypoints are saved per world (singleplayer save or server address) in `config/togglesprint/waypoints.json`. The config editor also opens from the Config button in Forge's Mods list.
 
-Tooltip lines of enchantments at their maximum level are shown in bold (Enchant Info > Highlight Max Level Enchants).
+In the element editor, drag an element with the mouse or nudge it with the arrow keys (Shift ×10, Ctrl ×5), and press Space to cycle its alignment. Save & Close keeps the changes, and Undo & Close or Escape reverts them.
 
-## Getting started
+Every HUD element shares Core Settings (Enabled, X Coordinate, Y Coordinate, Element Anchor) and Style Overrides (Override Text Colour, Text Colour, Override Text Shadows, Text Shadows, Override Backdrop Opacity, Backdrop Opacity, Override Padding, Padding, Override Max Width, Max Width).
 
-- Minecraft 1.8.9 with Forge 11.15.1.2318.
-- Nothing else: [MoulConfig](https://github.com/NotEnoughUpdates/MoulConfig) and the Kotlin standard library are bundled.
+<details><summary>Toggle Sprint/Sneak</summary>
 
-Install the Toggle Sprint JAR into the `mods` folder of a Minecraft 1.8.9 Forge client. It is client-only and isn't needed on servers.
+- **Toggle Sprint - Is Enabled**: enables toggling sprint
+- **Toggle Sprint - Default State**: default sprint state on startup
+- **Toggle Sneak - Is Enabled**: enables toggling sneak
+- **Toggle Sneak - Default State**: default sneak state on startup
 
-## Commands
+</details>
 
-- `/waypoints add <name> [<x> <y> <z>]`, `/waypoints remove <name>` and `/waypoints list` - add, remove and list waypoints; `/waypoints` opens the Manage Waypoints screen. Quote names that contain spaces.
-- `/getenchants [<item>]` - lists the non-blacklisted enchantments the held item (or the given item) can get, grouping enchantments that conflict with each other.
-- `/getenchantinfo <enchantment>` - shows an enchantment's ID, maximum level, conflicts and the items it applies to. It accepts an ID (`minecraft:fortune` or `fortune`) or a name, ignoring case; a partial name lists every match.
-- `/blacklistedenchants add <enchantment>`, `/blacklistedenchants remove <enchantment>` and `/blacklistedenchants query` - edit and show the Enchant Info blacklist, which is also editable in the config editor.
-- `/fullbright <amount>` - sets the ambient light from -1 to 1; 0 turns it off.
-- `/togglesprint` - opens the config editor; `/togglesprint gui` opens the HUD element editor.
+<details><summary>Global GUI Settings</summary>
 
-### Keybinds
+- **Text Colour**: colour of text without its own colour code
+- **Text Shadows**: draws a shadow behind text
+- **Backdrop Opacity**: opacity of the dark backdrop behind each element (0 = none)
+- **Padding**: pixels between lines and around each element
+- **Max Element Width**: wraps lines wider than this many pixels (0 = no limit)
+- **Screen Margin**: closest the element editor lets an element get to the screen edge, in pixels
 
-- `Right Ctrl` - turns toggle sprint on or off.
-- `Right Shift` - turns toggle sneak on or off.
-- `Enter` - opens the Toggle Sprint config editor.
-- `Numpad Plus` - opens the HUD element editor.
-- `B` - creates a waypoint where you stand, named "Waypoint 1", "Waypoint 2", and so on.
-- `U` - opens a screen to add, edit, hide/show and delete waypoints.
-- `Inventory Stats` (unbound) - lists every occupied inventory slot in chat with its item, count and item data (damage, enchantments, custom name and so on).
+</details>
 
-All keys are in the Toggle Sprint category of the controls screen. Each toggle key can be turned off, and given a default state for when the game starts, in the config editor.
+<details><summary>GUI Elements (Main)</summary>
 
-## Configuration
+- **Toggle Sprint HUD - Show Internal Values**: shows internal toggle setting and key state for debugging
+- **Position HUD - Show Position**: shows X, Y and Z coordinates
+- **Position HUD - Position Decimal Places**: decimal places for position
+- **Position HUD - Show Chunk Position**: shows block position within the 16x16x16 chunk section
+- **Position HUD - C Counter**: rendered vs loaded 16x16x16 chunk sections
+- **Position HUD - E Counter**: rendered vs loaded entities
+- **Position HUD - Show Direction**: shows facing direction
+- **Position HUD - Show Rotation**: shows yaw and pitch after the direction
+- **Position HUD - Show True Yaw**: also shows raw unwound yaw past ±180°
+- **Position HUD - Rotation Only With Farming Tool**: shows rotation only while holding an axe, hoe or Hypixel SkyBlock farming tool
+- **Position HUD - Rotation Decimal Places**: decimal places for rotation
+- **Position HUD - Show Light**: shows sky and block light at your feet
+- **Position HUD - Show Biome**: shows biome at your position
+- **Motion HUD - Decimal Places**: decimal places for speed
+- **Motion HUD - Show Axes**: shows speed along X, Y and Z
+- **Motion HUD - Show Horizontal Speed**: shows horizontal speed
+- **Motion HUD - Show Blocks Per Tick**: also shows speed in blocks per tick
+- **Date/Time HUD - Show Date**: shows computer date
+- **Date/Time HUD - Show Time**: shows computer time
+- **Date/Time HUD - Twelve Hour Format**: AM/PM clock toggle
+- **Date/Time HUD - Show Timezone**: shows computer timezone
+- **Network HUD - Show Ping**: shows latency to the server
+- **Network HUD - Update Ping Tick Interval**: ping sampling interval in ticks
+- **Network HUD - Ping Intervals Tracked**: ping samples averaged over
+- **Network HUD - Show TPS**: shows server ticks per second
+- **Network HUD - Colour Values**: colours ping and TPS from dark green (good) to dark red (bad)
+- **Network HUD - TPS Intervals Tracked**: server time reports averaged over for TPS
+- **Network HUD - TPS Decimal Places**: decimal places for TPS
+- **Entity HUD - Show Creatures**: shows non-hostile land mobs
+- **Entity HUD - Show Water Creatures**: shows non-hostile water mobs
+- **Entity HUD - Show Ambient**: shows ambient mobs
+- **Entity HUD - Show Monsters**: shows hostile mobs
+- **Entity HUD - Show Others**: shows non-categorised entities
 
-The config editor opens with the Open Config key, `/togglesprint`, or the Config button in Forge's Mods list. Global GUI Settings sets the text colour, text shadows, backdrop opacity, padding, maximum width and screen margin for every element; each element can override any of them in its Style Overrides. Screen Margin keeps elements from being moved off-screen or too close to its edge.
+</details>
 
-In the element editor, drag an element with the mouse or nudge it with the arrow keys (Shift ×10, Ctrl ×5), and press Space to cycle its alignment. Save & Close keeps the changes; Undo & Close or Escape reverts them.
+<details><summary>Inventory Trackers</summary>
 
-## Compatibility
+- **Armour Info HUD - Prefix Format**: icon or name prefix
+- **Armour Info HUD - Show Durability Bar**: shows durability bar when Prefix Format is Icon
+- **Armour Info HUD - Durability Format**: percentage, fraction or number
+- **Armour Info HUD - Durability Decimal Places**: decimal places for durability
+- **Armour Info HUD - Item Types**: ordered list of slots to display (Hand, Helmet, Chestplate, Leggings, Boots)
+- **Projectile HUD - Show Arrows**: shows arrows
+- **Projectile HUD - Show Snowballs**: shows snowballs
+- **Projectile HUD - Show Eggs**: shows eggs
+- **Projectile HUD - Show Ender Pearls**: shows ender pearls
+- **Projectile HUD - Show Slot Counts**: shows per-slot counts when spanning more than one slot
+- **Food HUD - Show Slot Counts**: shows per-slot counts when spanning more than one slot
 
-No known incompatibilities.
+</details>
+
+<details><summary>BrainageHUD Parity</summary>
+
+- **Fishing HUD**: Core Settings only
+- **Performance HUD - Show FPS**: shows FPS
+- **Performance HUD - Show RAM Usage**: shows RAM usage
+- **Performance HUD - Show CPU Usage**: shows CPU usage
+- **Performance HUD - Show GPU Usage**: share of frame time spent on GPU drawing
+- **Performance HUD - Show GPU Frame Time**: GPU frame draw time in milliseconds
+- **Reach HUD - Decimal Places**: decimal places for distance
+- **Reach HUD - Show Name**: shows target name
+- **Reach HUD - Show Coordinates**: shows target coordinates
+- **Reach HUD - Update On Attack Click**: refreshes only when attack changes from released to pressed
+- **Keystrokes HUD - Key Backdrop Opacity**: opacity behind keys
+- **Keystrokes HUD - Show WASD**: shows WASD keys
+- **Keystrokes HUD - Show Space**: shows Space key
+- **Keystrokes HUD - Show Mouse Buttons**: shows mouse buttons
+- **Keystrokes HUD - Clicks Per Second Format**: None, Left Click, Right Click or Both
+- **Fullbright**: ambient light override (-1 to 1, 0 disables)
+- **Waypoints - Show In World**: draws visible waypoints in the current dimension
+- **Waypoints - Show World Centre**: built-in waypoint at 0, 63, 0 in every dimension
+- **Waypoints - World Centre Colour**: colour of the World Centre waypoint
+- **Waypoints - Show Beams**: vertical beacon beam through the world height
+- **Waypoints - Show Markers**: floating spinning gem and ground pulse when near
+- **Waypoints - Show Labels**: through-wall name and distance label
+- **Waypoints - Always Show Names**: shows every waypoint's name instead of only nearby and looked-at ones
+- **Waypoints - Label Scale Percent**: label scale in percent (50 to 200)
+- **Enchant Info HUD - Show Item Name**: shows held item name
+- **Enchant Info HUD - Show Enchantments**: shows enchantments on the item
+- **Enchant Info HUD - Show Max Levels**: shows maximum level after enchantments below it
+- **Enchant Info HUD - Show Missing Enchantments**: shows enchantments the item could still get
+- **Enchant Info HUD - Show Missing Header**: shows a "Missing:" line above missing enchantments
+- **Enchant Info - Highlight Max Level Enchants**: makes max-level enchantments bold in tooltips
+- **Enchant Info - Blacklisted Enchantment IDs**: comma-separated enchantment IDs hidden from missing lists
+- **Status Effect HUD - Show Durations**: shows remaining duration per effect
+- **Status Effect HUD - Show Icons**: draws each effect's icon beside its name and duration
+
+</details>
+
+## For Minecraft 26.3
+
+Sister mod for Minecraft 26.3 Fabric and NeoForge: [BrainageHUD](https://github.com/brainage04/BrainageHUD).
+
+## Credits
+
+Config UI and template credits: hannibal002, Moulberry and nea89 ([MoulConfig](https://github.com/NotEnoughUpdates/MoulConfig) and the Kotlin standard library are bundled).
 
 ## Documentation
 
-- [Development](docs/DEVELOPMENT.md) - building and real-client checks.
-- [Icon](docs/icon/README.md) - icon sources and provenance.
-- Sister mod for modern Minecraft (Fabric and NeoForge): [BrainageHUD](https://github.com/brainage04/BrainageHUD).
-- Source and issues: [github.com/brainage04/ToggleSprint](https://github.com/brainage04/ToggleSprint).
-- Credits: hannibal002, Moulberry and nea89.
-- Licensed under the MIT licence.
+- [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md)
+- [Releases](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/RELEASE.md)
+- [Modrinth publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/MODRINTH.md)
+- [CurseForge publishing](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/CURSEFORGE.md)
+- [Development](docs/DEVELOPMENT.md) - Forge 1.8.9 build and real-client checks
+- [Icon](docs/icon/README.md) - icon sources and provenance
