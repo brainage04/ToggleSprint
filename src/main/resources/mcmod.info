@@ -2,7 +2,7 @@
   {
     "modid": "${modid}",
     "name": "Toggle Sprint",
-    "description": "A Forge mod that adds toggle sprint/sneak and useful HUD elements to Minecraft.",
+    "description": "Toggle Sprint adds toggle sprint and sneak, HUD elements, waypoints and enchantment tools.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "https://github.com/brainage04/ToggleSprint",
