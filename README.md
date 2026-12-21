@@ -1,8 +1,6 @@
-# Toggle Sprint
+# ToggleSprint
 
-Toggle Sprint is a client-side Forge mod for Minecraft 1.8.9 that adds toggle sprint, toggle sneak, heads-up display (HUD) elements, waypoints and enchantment tools.
-
-Motion and Entity are off by default, and elements can be configured in the config editor.
+ToggleSprint is a client-side Forge mod for Minecraft 1.8.9 that adds toggle sprint, toggle sneak, heads-up display (HUD) elements, waypoints and enchantment tools.
 
 ## Features
 
@@ -12,8 +10,8 @@ Motion and Entity are off by default, and elements can be configured in the conf
 - **Network HUD**: ping + TPS (each toggleable, optionally coloured from green to red)
 - **Performance HUD**: FPS, RAM usage, CPU usage, GPU usage and GPU frame time
 - **Date/Time HUD**: date, time (12/24 hour) and timezone
-- **Motion HUD**: speed on each axis and horizontal speed in blocks per second (optionally blocks per tick), accurate when blocked or riding
-- **Entity HUD**: loaded entity counts grouped into creatures, water creatures, ambient mobs, monsters and others
+- **Motion HUD**: speed on each axis and horizontal speed in blocks per second (optionally blocks per tick), accurate when blocked or riding, off by default
+- **Entity HUD**: loaded entity counts grouped into creatures, water creatures, ambient mobs, monsters and others, off by default
 - **Projectile HUD**: carried arrows, snowballs, eggs and ender pearls, optionally per slot
 - **Food HUD**: carried food counts, optionally per slot
 - **Reach HUD**: name, distance and coordinates of the looked-at block or entity
@@ -50,7 +48,7 @@ Motion and Entity are off by default, and elements can be configured in the conf
 - `Right Shift` (Toggle Sneak) - turns toggle sneak on or off
 - `Inventory Stats` (unbound) - lists every occupied inventory slot in chat with its item, count and item data (damage, enchantments, custom name and so on)
 
-All keys are in the Toggle Sprint category of the controls screen.
+All keys are in the ToggleSprint category of the controls screen.
 
 ## Config
 

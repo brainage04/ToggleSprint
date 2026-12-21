@@ -99,7 +99,7 @@ class ToggleSprintMain {
     companion object {
         lateinit var configManager: ConfigManager
         const val MOD_ID = "togglesprint"
-        const val MOD_NAME = "Toggle Sprint"
+        const val MOD_NAME = "ToggleSprint"
 
         val LOGGER: Logger = LogManager.getLogger(MOD_ID)
 

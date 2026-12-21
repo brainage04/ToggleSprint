@@ -5,7 +5,7 @@ import net.minecraft.client.Minecraft
 import net.minecraft.util.ChatComponentText
 
 /**
- * Toggle Sprint's chat output. Each message starts with a grey `[Toggle Sprint]` prefix and has a
+ * ToggleSprint's chat output. Each message starts with a grey `[ToggleSprint]` prefix and has a
  * body colour for its kind: info white, success green, warning yellow, error red. The colour is only
  * the default: § codes inside a message keep their own colours, and after a `§r` the text returns to
  * the kind's colour. A list is sent as one prefixed header followed by unprefixed [detail] lines.

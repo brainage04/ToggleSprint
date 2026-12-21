@@ -2,7 +2,7 @@
 
 This page covers only what differs from [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md).
 
-Toggle Sprint targets Forge 1.8.9 and Java 8, not Fabric or NeoForge. Gradle uses a Java 8 toolchain for the game and compilation.
+ToggleSprint targets Forge 1.8.9 and Java 8, not Fabric or NeoForge. Gradle uses a Java 8 toolchain for the game and compilation.
 
 ## Build and unit tests
 
