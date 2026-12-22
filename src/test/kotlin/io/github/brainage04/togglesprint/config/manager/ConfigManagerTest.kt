@@ -32,6 +32,11 @@ class ConfigManagerTest {
     }
 
     @Test
+    fun `a config with damaged text is an error`() {
+        assertFails { read("{\"globalGuiSettings\": {\"textColour\": \"\u00ff\"}}".toByteArray(Charsets.ISO_8859_1)) }
+    }
+
+    @Test
     fun `a config saved by a newer version is refused`() {
         assertFails { read("{\"lastVersion\": 6}") }
     }
@@ -152,10 +157,12 @@ class ConfigManagerTest {
 
     private fun load(saved: String): JsonObject = ConfigManager.gson.toJsonTree(read(saved)).asJsonObject
 
-    private fun read(saved: String): ToggleSprintConfig {
+    private fun read(saved: String) = read(saved.toByteArray())
+
+    private fun read(saved: ByteArray): ToggleSprintConfig {
         val file = File.createTempFile("config", ".json")
         try {
-            file.writeText(saved)
+            file.writeBytes(saved)
             return ConfigManager.read(file)
         } finally {
             file.delete()

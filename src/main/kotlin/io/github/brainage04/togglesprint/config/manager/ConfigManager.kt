@@ -15,6 +15,7 @@ import net.minecraft.client.gui.GuiScreen
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent
 import net.minecraftforge.fml.common.gameevent.TickEvent
 import java.io.File
+import java.nio.file.Files
 
 /** Holds the settings in `config/togglesprint/config.json` and opens the screens that edit them. */
 class ConfigManager {
@@ -22,17 +23,15 @@ class ConfigManager {
 
     val config: ToggleSprintConfig = if (file.exists()) read(file) else ToggleSprintConfig()
 
-    private val editor by lazy {
-        val options = MoulConfigProcessor.withDefaults(config)
-        ConfigProcessorDriver.processConfig(ToggleSprintConfig::class.java, config, options)
-        MoulConfigEditor(options)
-    }
+    private val options = MoulConfigProcessor.withDefaults(config)
+    private val editor by lazy { MoulConfigEditor(options) }
 
     private var nextScreen: GuiScreen? = null
     private var nextAutosave = 0L
 
     init {
-        Runtime.getRuntime().addShutdownHook(Thread(::save))
+        // Fails on a config without one of its categories, before anything can save over it.
+        ConfigProcessorDriver.processConfig(ToggleSprintConfig::class.java, config, options)
     }
 
     /** Called from the game and from the shutdown hook's thread. */
@@ -74,7 +73,7 @@ class ConfigManager {
 
         /** Reads settings saved by this or any earlier version. An unreadable file is an error, so that it is never overwritten. */
         fun read(file: File): ToggleSprintConfig = try {
-            val saved = file.reader().use { JsonParser().parse(it) }.asJsonObject
+            val saved = Files.newBufferedReader(file.toPath()).use { JsonParser().parse(it) }.asJsonObject
             upgradeConfig(saved)
             gson.fromJson(saved, ToggleSprintConfig::class.java)
         } catch (exception: Exception) {

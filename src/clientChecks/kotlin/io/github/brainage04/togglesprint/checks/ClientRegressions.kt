@@ -31,11 +31,13 @@ object ClientRegressions {
         mouseMovementBinding()
         inventoryStatsIncludesArmour()
         configReadersClose()
+        configStart()
         concurrentSaves()
         return listOf(
             "Mouse-bound sprint and sneak can be toggled off without a keyboard-index error",
             "Inventory Stats includes armour even when the main inventory is empty",
             "Loading config closes the actual config file descriptor",
+            "The mod starts with the defaults without a config file, and refuses one with a missing category",
             "Concurrent config saves finish with valid persisted settings",
         )
     }
@@ -110,6 +112,22 @@ object ClientRegressions {
             }
         }
         check(openConfig.isEmpty()) { "Loading config leaked descriptors: $openConfig" }
+    }
+
+    private fun configStart() {
+        val file = File(Minecraft.getMinecraft().mcDataDir, "config/togglesprint/config.json")
+        try {
+            check(file.delete())
+            ConfigManager().save()
+            check(file.readText() == ConfigManager.gson.toJson(ToggleSprintConfig())) { "First start did not save the defaults" }
+
+            val broken = """{"guiElements": null, "lastVersion": 5}"""
+            file.writeText(broken)
+            check(runCatching { ConfigManager() }.isFailure) { "A config without its GUI elements was accepted" }
+            check(file.readText() == broken) { "A refused config was overwritten" }
+        } finally {
+            ToggleSprintMain.configManager.save()
+        }
     }
 
     private fun concurrentSaves() {

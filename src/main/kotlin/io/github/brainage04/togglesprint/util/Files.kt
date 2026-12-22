@@ -9,6 +9,6 @@ import java.nio.file.StandardCopyOption
 fun replaceFile(file: File, write: (Writer) -> Unit) {
     Files.createDirectories(file.parentFile.toPath())
     val temporary = File(file.parentFile, "${file.name}.tmp")
-    temporary.writer().use(write)
+    Files.newBufferedWriter(temporary.toPath()).use(write)
     Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
 }

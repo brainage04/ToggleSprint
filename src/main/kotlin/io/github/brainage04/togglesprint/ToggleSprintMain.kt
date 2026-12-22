@@ -73,6 +73,7 @@ class ToggleSprintMain {
     fun init(event: FMLInitializationEvent) {
         configManager = ConfigManager()
         MinecraftForge.EVENT_BUS.register(configManager)
+        Runtime.getRuntime().addShutdownHook(Thread(configManager::save))
 
         registerEvents(
             inventoryStatsKeybind,
