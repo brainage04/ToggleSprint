@@ -152,6 +152,11 @@ tasks.processResources {
     }
 
     rename("(.+_at.cfg)", "META-INF/$1")
+
+    into("META-INF") {
+        from("LICENSE", "THIRD-PARTY.txt")
+        into("licenses") { from("licenses") }
+    }
 }
 
 

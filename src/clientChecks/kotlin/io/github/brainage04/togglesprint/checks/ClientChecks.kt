@@ -8,7 +8,7 @@ import io.github.brainage04.togglesprint.config.manager.ConfigManager
 import io.github.brainage04.togglesprint.hud.core.HudElementEditor
 import io.github.brainage04.togglesprint.util.EnchantmentUtils
 import io.github.brainage04.togglesprint.hud.ToggleSprintTracker
-import io.github.brainage04.togglesprint.hud.core.RenderGuiData
+import io.github.brainage04.togglesprint.hud.core.HudRenderer
 import io.github.brainage04.togglesprint.waypoint.WaypointStore
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.ChatLine
@@ -84,7 +84,7 @@ class ClientChecks {
                     advance()
                 }
                 2 -> if (stageTicks > 10) {
-                    val bounds = RenderGuiData.boundsOf(ToggleSprintMain.config.guiElements.toggleSprintElement.coreSettings)
+                    val bounds = HudRenderer.boundsOf(ToggleSprintMain.config.guiElements.toggleSprintElement.coreSettings)
                     check(bounds != null && bounds.width > 0 && bounds.height > 0) { "HUD was not drawn by the overlay subscriber" }
                     pass("Forge overlay draws an enabled HUD element")
                     check(firstWorldLight.all { it == 1.0f }) { "Fullbright did not change the live light table" }
@@ -96,7 +96,7 @@ class ClientChecks {
                 3 -> if (stageTicks > 10) {
                     check(firstWorldLight.contentEquals(originalLight)) { "Fullbright did not restore the original light table" }
                     pass("Disabling fullbright restores the exact original light table")
-                    check(RenderGuiData.boundsOf(ToggleSprintMain.config.guiElements.toggleSprintElement.coreSettings) == null)
+                    check(HudRenderer.boundsOf(ToggleSprintMain.config.guiElements.toggleSprintElement.coreSettings) == null)
                     pass("Disabling a HUD element stops its rendering")
                     ToggleSprintMain.config.guiElements.toggleSprintElement.coreSettings.isEnabled = true
                     command("/togglesprint")

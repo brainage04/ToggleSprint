@@ -178,6 +178,8 @@ Sister mod for Minecraft 26.3 Fabric and NeoForge: [BrainageHUD](https://github.
 
 Credits: hannibal002, Moulberry and nea89 ([MoulConfig](https://github.com/NotEnoughUpdates/MoulConfig) and the Kotlin standard library are bundled).
 
+ToggleSprint's own code is MIT. MoulConfig is under the LGPL, version 3 or later: see [THIRD-PARTY.txt](THIRD-PARTY.txt) for the notices, licences and source of everything bundled in the jar.
+
 ## Documentation
 
 - [Building and GameTests](https://github.com/brainage04/MinecraftModConventions/blob/main/docs/GRADLE_RUN_TASKS.md)

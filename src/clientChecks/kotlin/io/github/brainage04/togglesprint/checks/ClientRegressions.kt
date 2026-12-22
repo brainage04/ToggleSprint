@@ -100,15 +100,7 @@ object ClientRegressions {
     private fun configReadersClose() {
         ToggleSprintMain.configManager.save()
         val file = File(Minecraft.getMinecraft().mcDataDir, "config/togglesprint/config.json").canonicalFile
-        val manager = ToggleSprintMain.configManager
-        val originalConfig = manager.config
-        try {
-            val load = ConfigManager::class.java.getDeclaredMethod("tryReadConfig")
-            load.isAccessible = true
-            load.invoke(manager)
-        } finally {
-            manager.config = originalConfig
-        }
+        ConfigManager.read(file)
         val descriptors = File("/proc/self/fd").listFiles() ?: error("Cannot inspect config descriptors")
         val openConfig = descriptors.filter {
             try {

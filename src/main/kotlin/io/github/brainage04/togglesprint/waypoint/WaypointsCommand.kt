@@ -1,11 +1,9 @@
 package io.github.brainage04.togglesprint.waypoint
 
-import io.github.brainage04.togglesprint.command.SimpleCommand
+import io.github.brainage04.togglesprint.command.ClientCommand
 import io.github.brainage04.togglesprint.util.ChatFeedback
 import net.minecraft.client.Minecraft
-import net.minecraft.command.ICommandSender
 import net.minecraft.util.BlockPos
-import net.minecraftforge.client.ClientCommandHandler
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent
 import net.minecraftforge.fml.common.gameevent.TickEvent
 import java.util.Locale
@@ -19,19 +17,7 @@ object WaypointsCommand {
     private var openScreenNextTick = false
 
     fun register() {
-        ClientCommandHandler.instance.registerCommand(SimpleCommand(
-            "waypoints",
-            object : SimpleCommand.ProcessCommandRunnable() {
-                override fun processCommand(sender: ICommandSender?, args: Array<String>?) {
-                    execute(args.orEmpty().toList())
-                }
-            },
-            object : SimpleCommand.TabCompleteRunnable {
-                override fun tabComplete(sender: ICommandSender?, args: Array<String>?, pos: BlockPos?): List<String> {
-                    return tabComplete(args.orEmpty().toList())
-                }
-            },
-        ))
+        ClientCommand("waypoints", complete = { tabComplete(it.toList()) }) { execute(it.toList()) }.register()
     }
 
     /** The chat screen closes once the command returns, so the waypoints screen opens on the next tick. */

@@ -1,7 +1,7 @@
 package io.github.brainage04.togglesprint.hud.inventory_trackers
 
 import io.github.brainage04.togglesprint.config.categories.GUIElements
-import io.github.brainage04.togglesprint.hud.core.RenderGuiData
+import io.github.brainage04.togglesprint.hud.core.HudRenderer
 import io.github.brainage04.togglesprint.util.ChatUtils
 import io.github.brainage04.togglesprint.util.ConfigUtils
 import io.github.brainage04.togglesprint.util.MathUtils.roundDecimalPlaces
@@ -62,12 +62,12 @@ object EquipmentTracker {
             iconStacks.add(if (ConfigUtils.inventoryTrackers.equipmentTracker.prefixFormat == 0) equipmentList[i] else null)
         }
 
-        val placedLines = RenderGuiData.drawElement(coreSettings, textArray)
+        val placedLines = HudRenderer.drawElement(coreSettings, textArray)
         renderIcons(iconStacks, placedLines)
     }
 
     /** Draws each item's icon over the blank prefix reserved at the start of its line. */
-    private fun renderIcons(iconStacks: List<ItemStack?>, placedLines: List<RenderGuiData.PlacedLine>) {
+    private fun renderIcons(iconStacks: List<ItemStack?>, placedLines: List<HudRenderer.PlacedLine>) {
         if (iconStacks.none { it != null }) return
         val minecraft = Minecraft.getMinecraft()
         val font = minecraft.fontRendererObj ?: return

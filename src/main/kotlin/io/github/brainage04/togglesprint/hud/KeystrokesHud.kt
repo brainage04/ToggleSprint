@@ -1,7 +1,7 @@
 package io.github.brainage04.togglesprint.hud
 
 import io.github.brainage04.togglesprint.config.categories.GUIElements
-import io.github.brainage04.togglesprint.hud.core.RenderGuiData
+import io.github.brainage04.togglesprint.hud.core.HudRenderer
 import io.github.brainage04.togglesprint.util.ConfigUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.Gui
@@ -23,7 +23,7 @@ object KeystrokesHud {
         val minecraft = Minecraft.getMinecraft()
         val nowMillis = System.currentTimeMillis()
         updateClicks(minecraft, nowMillis)
-        val items = buildItems(minecraft, RenderGuiData.padding(coreSettings))
+        val items = buildItems(minecraft, HudRenderer.padding(coreSettings))
         if (items.isEmpty()) return
 
         var width = 0
@@ -32,11 +32,11 @@ object KeystrokesHud {
             width = Math.max(width, item.x + item.width)
             height = Math.max(height, item.y + item.height)
         }
-        val bounds = RenderGuiData.placeElement(coreSettings, width, height)
+        val bounds = HudRenderer.placeElement(coreSettings, width, height)
         val position = Pair(bounds.left, bounds.top)
         val nowNanos = System.nanoTime()
-        val textRgb = RenderGuiData.textColour(coreSettings) and 0xFFFFFF
-        val shadows = RenderGuiData.textShadows(coreSettings)
+        val textRgb = HudRenderer.textColour(coreSettings) and 0xFFFFFF
+        val shadows = HudRenderer.textShadows(coreSettings)
         val backdropAlpha = config.keyBackdropOpacity
         val seen = IdentityHashMap<KeyBinding, Boolean>()
         val font = minecraft.fontRendererObj ?: return

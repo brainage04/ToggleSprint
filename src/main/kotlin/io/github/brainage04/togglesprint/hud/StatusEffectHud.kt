@@ -2,7 +2,7 @@ package io.github.brainage04.togglesprint.hud
 
 import io.github.brainage04.togglesprint.config.categories.GUIElements
 import io.github.brainage04.togglesprint.hud.core.ElementPlacement
-import io.github.brainage04.togglesprint.hud.core.RenderGuiData
+import io.github.brainage04.togglesprint.hud.core.HudRenderer
 import io.github.brainage04.togglesprint.util.ConfigUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.FontRenderer
@@ -38,7 +38,7 @@ object StatusEffectHud {
             }
         }
 
-        if (settings.showIcons) renderEntries(coreSettings, entries) else RenderGuiData.renderElement(coreSettings, lines)
+        if (settings.showIcons) renderEntries(coreSettings, entries) else HudRenderer.renderElement(coreSettings, lines)
     }
 
     /** One effect in the icon layout: its text lines (wrapped to the width beside the icon) and their widths. */
@@ -59,8 +59,8 @@ object StatusEffectHud {
         val minecraft = Minecraft.getMinecraft()
         val font = minecraft.fontRendererObj ?: return
 
-        val padding = RenderGuiData.padding(coreSettings)
-        val maxWidth = RenderGuiData.maxWidth(coreSettings)
+        val padding = HudRenderer.padding(coreSettings)
+        val maxWidth = HudRenderer.maxWidth(coreSettings)
         val textWidth = if (maxWidth > 0) (maxWidth - ICON_SIZE - ICON_GAP).coerceAtLeast(1) else 0
         val entries = effects.map { (potion, lines) ->
             val wrapped = lines.flatMap { wrap(font, it, textWidth) }
@@ -72,13 +72,13 @@ object StatusEffectHud {
         val inset = padding * 2
         // the raised icon needs a row above the first entry; with no padding the element grows to cover it
         val topExtra = (ICON_RAISE - inset).coerceAtLeast(0)
-        val bounds = RenderGuiData.placeElement(coreSettings, contentWidth + inset * 2, contentHeight + inset * 2 + topExtra)
+        val bounds = HudRenderer.placeElement(coreSettings, contentWidth + inset * 2, contentHeight + inset * 2 + topExtra)
 
-        val opacity = RenderGuiData.backdropOpacity(coreSettings)
+        val opacity = HudRenderer.backdropOpacity(coreSettings)
         if (opacity > 0) Gui.drawRect(bounds.left, bounds.top, bounds.right, bounds.bottom, opacity shl 24)
 
-        val colour = RenderGuiData.textColour(coreSettings)
-        val shadows = RenderGuiData.textShadows(coreSettings)
+        val colour = HudRenderer.textColour(coreSettings)
+        val shadows = HudRenderer.textShadows(coreSettings)
         val axis = ElementPlacement.horizontalAxis(coreSettings.anchorCorner)
         var y = bounds.top + inset + topExtra
         for (entry in entries) {
@@ -105,7 +105,7 @@ object StatusEffectHud {
         }
     }
 
-    /** [text] split to [width] like [RenderGuiData.drawElement] wraps lines; a [width] of 0 leaves it whole. */
+    /** [text] split to [width] like [HudRenderer.drawElement] wraps lines; a [width] of 0 leaves it whole. */
     private fun wrap(font: FontRenderer, text: String, width: Int): List<String> {
         val parts = if (width > 0) font.listFormattedStringToWidth(text, width) else null
         return if (parts.isNullOrEmpty()) listOf(text) else parts

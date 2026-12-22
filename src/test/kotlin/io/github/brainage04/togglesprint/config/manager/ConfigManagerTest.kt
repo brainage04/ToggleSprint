@@ -3,6 +3,7 @@ package io.github.brainage04.togglesprint.config.manager
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.brainage04.togglesprint.config.ToggleSprintConfig
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -152,8 +153,13 @@ class ConfigManagerTest {
     private fun load(saved: String): JsonObject = ConfigManager.gson.toJsonTree(read(saved)).asJsonObject
 
     private fun read(saved: String): ToggleSprintConfig {
-        val upgraded = ConfigUpdaterMigrator.fixConfig(ConfigManager.gson.fromJson(saved, JsonObject::class.java))
-        return ConfigManager.gson.fromJson(upgraded, ToggleSprintConfig::class.java)
+        val file = File.createTempFile("config", ".json")
+        try {
+            file.writeText(saved)
+            return ConfigManager.read(file)
+        } finally {
+            file.delete()
+        }
     }
 
     private fun resource(name: String) = javaClass.getResource("/$name")!!.readText()

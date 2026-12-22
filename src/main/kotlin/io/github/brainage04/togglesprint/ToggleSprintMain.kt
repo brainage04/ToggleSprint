@@ -15,7 +15,7 @@ import io.github.brainage04.togglesprint.event.EnchantTooltipHandler
 import io.github.brainage04.togglesprint.hud.PerformanceHud
 import io.github.brainage04.togglesprint.hud.ReachHud
 import io.github.brainage04.togglesprint.hud.NetworkTracker
-import io.github.brainage04.togglesprint.hud.core.RenderGuiData
+import io.github.brainage04.togglesprint.hud.core.HudRenderer
 import io.github.brainage04.togglesprint.keys.ConfigKeybind
 import io.github.brainage04.togglesprint.keys.ElementEditorKeybind
 import io.github.brainage04.togglesprint.keys.CreateWaypointKeybind
@@ -54,7 +54,7 @@ class ToggleSprintMain {
 
     @Mod.EventHandler
     fun preInit(event: FMLPreInitializationEvent) {
-        CommandManager()
+        CommandManager.register()
         WaypointsCommand.register()
         EnchantCommands.registerCommands()
 
@@ -84,7 +84,7 @@ class ToggleSprintMain {
             NetworkPacketMonitor,
             InputEventTracker(),
             ClientTickEventTracker(),
-            RenderGuiData(),
+            HudRenderer(),
             NetworkTracker,
             FullbrightHandler(),
             EnchantTooltipHandler(),
@@ -108,7 +108,7 @@ class ToggleSprintMain {
             get() = Loader.instance().indexedModList[MOD_ID]!!.version
 
         val config: ToggleSprintConfig
-            get() = configManager.config ?: error("config is null")
+            get() = configManager.config
 
         val toggleSprintKeybind: KeyBinding = ToggleSprintKeybind()
         val toggleSneakKeybind: KeyBinding = ToggleSneakKeybind()

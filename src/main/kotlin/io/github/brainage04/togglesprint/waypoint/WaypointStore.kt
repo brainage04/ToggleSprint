@@ -3,6 +3,7 @@ package io.github.brainage04.togglesprint.waypoint
 import io.github.brainage04.togglesprint.ToggleSprintMain
 import io.github.brainage04.togglesprint.util.ChatFeedback
 import io.github.brainage04.togglesprint.util.ConfigUtils
+import io.github.brainage04.togglesprint.util.replaceFile
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
@@ -61,10 +62,7 @@ object WaypointStore {
     fun save() {
         val file = file()
         try {
-            Files.createDirectories(file.parentFile.toPath())
-            val temporary = File(file.parentFile, "${file.name}.tmp")
-            Files.newBufferedWriter(temporary.toPath(), StandardCharsets.UTF_8).use { gson.toJson(load(), it) }
-            Files.move(temporary.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+            replaceFile(file) { gson.toJson(load(), it) }
         } catch (exception: IOException) {
             ToggleSprintMain.LOGGER.error("Could not save waypoints to $file", exception)
         }

@@ -26,10 +26,10 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent
 import java.util.IdentityHashMap
 
-class RenderGuiData {
+class HudRenderer {
     @SubscribeEvent
-    fun onRenderOverlay(event: RenderGameOverlayEvent.Pre) {
-        if (event.type != RenderGameOverlayEvent.ElementType.HOTBAR) return
+    fun drawBehindHotbar(overlay: RenderGameOverlayEvent.Pre) {
+        if (overlay.type != RenderGameOverlayEvent.ElementType.HOTBAR) return
 
         placedBounds.clear()
         val editing = Minecraft.getMinecraft().currentScreen is HudElementEditor
@@ -50,7 +50,7 @@ class RenderGuiData {
         fun contains(x: Int, y: Int) = x in left until right && y in top until bottom
     }
 
-    /** Where [RenderGuiData.renderElement] drew one (possibly wrapped) line of an element. */
+    /** Where [HudRenderer.renderElement] drew one (possibly wrapped) line of an element. */
     data class PlacedLine(val text: String, val sourceIndex: Int, val width: Int, val x: Int, val y: Int)
 
     companion object {

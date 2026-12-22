@@ -6,7 +6,7 @@ import io.github.brainage04.togglesprint.config.categories.GlobalGUISettings;
 import io.github.brainage04.togglesprint.config.categories.InventoryTrackers;
 import io.github.brainage04.togglesprint.config.categories.BrainageHudParity;
 import io.github.brainage04.togglesprint.config.categories.ToggleMovementKeys;
-import io.github.brainage04.togglesprint.config.manager.ConfigUpdaterMigrator;
+import io.github.brainage04.togglesprint.config.manager.ConfigUpgradeKt;
 import com.google.gson.annotations.Expose;
 import io.github.moulberry.moulconfig.Config;
 import io.github.moulberry.moulconfig.annotations.Category;
@@ -44,5 +44,5 @@ public class ToggleSprintConfig extends Config {
     public BrainageHudParity brainageHudParity = new BrainageHudParity();
 
     @Expose
-    public int lastVersion = ConfigUpdaterMigrator.CONFIG_VERSION;
+    public int lastVersion = ConfigUpgradeKt.CONFIG_VERSION;
 }

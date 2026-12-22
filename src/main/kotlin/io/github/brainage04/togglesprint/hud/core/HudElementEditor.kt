@@ -12,11 +12,11 @@ import org.lwjgl.input.Keyboard
 import java.util.IdentityHashMap
 
 /**
- * Moves the elements in [RenderGuiData.elements]: click to select, drag or use the arrow keys to move, Space to
+ * Moves the elements in [HudRenderer.elements]: click to select, drag or use the arrow keys to move, Space to
  * cycle the anchor. Elements stay at least the global screen margin away from the screen edges. Closing saves
  * the config; Escape and "Undo & Close" first restore every element's position from when the editor opened.
  *
- * The HUD keeps rendering underneath the screen, so the bounds read from [RenderGuiData.boundsOf] are from the
+ * The HUD keeps rendering underneath the screen, so the bounds read from [HudRenderer.boundsOf] are from the
  * frame being drawn.
  */
 class HudElementEditor : GuiScreen() {
@@ -31,7 +31,7 @@ class HudElementEditor : GuiScreen() {
     private var dragTop = 0
 
     init {
-        for (element in RenderGuiData.elements) {
+        for (element in HudRenderer.elements) {
             val coreSettings = element.coreSettings
             savedPositions[coreSettings] = SavedPosition(coreSettings.x, coreSettings.y, coreSettings.anchorCorner)
         }
@@ -72,7 +72,7 @@ class HudElementEditor : GuiScreen() {
         }
 
         val element = selected ?: return
-        val bounds = RenderGuiData.boundsOf(element.coreSettings) ?: return
+        val bounds = HudRenderer.boundsOf(element.coreSettings) ?: return
         if (keyCode == Keyboard.KEY_SPACE) {
             cycleAnchor(element.coreSettings, bounds)
             return
@@ -97,7 +97,7 @@ class HudElementEditor : GuiScreen() {
         if (mouseButton != 0) return
 
         selected = elementAt(mouseX, mouseY)
-        val bounds = selected?.let { RenderGuiData.boundsOf(it.coreSettings) } ?: return
+        val bounds = selected?.let { HudRenderer.boundsOf(it.coreSettings) } ?: return
         dragging = true
         dragMouseX = mouseX
         dragMouseY = mouseY
@@ -108,7 +108,7 @@ class HudElementEditor : GuiScreen() {
     override fun mouseClickMove(mouseX: Int, mouseY: Int, clickedMouseButton: Int, timeSinceLastClick: Long) {
         if (!dragging) return
         val element = selected ?: return
-        val bounds = RenderGuiData.boundsOf(element.coreSettings) ?: return
+        val bounds = HudRenderer.boundsOf(element.coreSettings) ?: return
         moveTo(element.coreSettings, bounds, dragLeft + mouseX - dragMouseX, dragTop + mouseY - dragMouseY)
     }
 
@@ -120,7 +120,7 @@ class HudElementEditor : GuiScreen() {
     override fun drawScreen(mouseX: Int, mouseY: Int, partialTicks: Float) {
         val hovered = elementAt(mouseX, mouseY)
         for (element in listOfNotNull(hovered, selected?.takeIf { it !== hovered })) {
-            val bounds = RenderGuiData.boundsOf(element.coreSettings) ?: continue
+            val bounds = HudRenderer.boundsOf(element.coreSettings) ?: continue
             Gui.drawRect(bounds.left, bounds.top, bounds.right, bounds.bottom, HIGHLIGHT_COLOUR)
         }
 
@@ -161,10 +161,10 @@ class HudElementEditor : GuiScreen() {
 
     /** The topmost element drawn at the given point; later elements are drawn over earlier ones. */
     private fun elementAt(x: Int, y: Int): HudElement? =
-        RenderGuiData.elements.lastOrNull { RenderGuiData.boundsOf(it.coreSettings)?.contains(x, y) == true }
+        HudRenderer.elements.lastOrNull { HudRenderer.boundsOf(it.coreSettings)?.contains(x, y) == true }
 
     /** Moves the element's top left corner to the given point, kept within the screen margin. */
-    private fun moveTo(coreSettings: GUIElements.CoreSettings, bounds: RenderGuiData.ElementBounds, left: Int, top: Int) {
+    private fun moveTo(coreSettings: GUIElements.CoreSettings, bounds: HudRenderer.ElementBounds, left: Int, top: Int) {
         val margin = ConfigUtils.globalGuiSettings.screenMargin.coerceAtLeast(0)
         val clampedLeft = left.coerceIn(margin, maxOf(margin, width - bounds.width - margin))
         val clampedTop = top.coerceIn(margin, maxOf(margin, height - bounds.height - margin))
@@ -173,7 +173,7 @@ class HudElementEditor : GuiScreen() {
     }
 
     /** Switches to the next anchor, adjusting the offsets so the element stays where it is. */
-    private fun cycleAnchor(coreSettings: GUIElements.CoreSettings, bounds: RenderGuiData.ElementBounds) {
+    private fun cycleAnchor(coreSettings: GUIElements.CoreSettings, bounds: HudRenderer.ElementBounds) {
         coreSettings.anchorCorner = ElementPlacement.nextAnchor(coreSettings.anchorCorner)
         coreSettings.x = ElementPlacement.offset(ElementPlacement.horizontalAxis(coreSettings.anchorCorner), width, bounds.width, bounds.left)
         coreSettings.y = ElementPlacement.offset(ElementPlacement.verticalAxis(coreSettings.anchorCorner), height, bounds.height, bounds.top)

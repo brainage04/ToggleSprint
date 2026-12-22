@@ -6,12 +6,9 @@ import io.github.brainage04.togglesprint.util.ChatFeedback
 import io.github.brainage04.togglesprint.util.EnchantmentUtils
 import net.minecraft.client.Minecraft
 import net.minecraft.command.CommandBase
-import net.minecraft.command.ICommandSender
 import net.minecraft.enchantment.Enchantment
 import net.minecraft.item.Item
 import net.minecraft.item.ItemStack
-import net.minecraft.util.BlockPos
-import net.minecraftforge.client.ClientCommandHandler
 import java.util.Locale
 
 /** `/getenchants`, `/getenchantinfo` and `/blacklistedenchants`, ported from BrainageHUD. */
@@ -40,15 +37,7 @@ object EnchantCommands {
     }
 
     private fun register(name: String, execute: (Array<String>) -> Unit, tabComplete: (Array<String>) -> List<String>) {
-        ClientCommandHandler.instance.registerCommand(SimpleCommand(
-            name,
-            object : SimpleCommand.ProcessCommandRunnable() {
-                override fun processCommand(sender: ICommandSender?, args: Array<String>?) = execute(args ?: emptyArray())
-            },
-            object : SimpleCommand.TabCompleteRunnable {
-                override fun tabComplete(sender: ICommandSender?, args: Array<String>?, pos: BlockPos?) = tabComplete(args ?: emptyArray())
-            },
-        ))
+        ClientCommand(name, tabComplete, execute).register()
     }
 
     private fun getEnchants(args: Array<String>) {
