@@ -55,6 +55,11 @@ class ClientChecks {
             stageTicks++
             when (stage) {
                 0 -> if (minecraft.currentScreen is GuiMainMenu) {
+                    val config = ToggleSprintMain.config
+                    check(config.guiElements.positionTracker.coreSettings.x == 25.0)
+                    check(config.guiElements.networkTracker.showPing && !config.guiElements.networkTracker.showTps)
+                    check(config.globalGuiSettings.textColour == "0:255:85:255:255")
+                    pass("The game starts with the settings version 1.2.3 saved")
                     val parent = GuiModList(minecraft.currentScreen)
                     minecraft.displayGuiScreen(ModGuiFactory.ConfigGuiScreen(parent))
                     check(minecraft.currentScreen is ConfigEditorScreen)

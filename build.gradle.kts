@@ -111,6 +111,11 @@ tasks.named("runClientChecks") {
         val options = layout.buildDirectory.file("client-checks/options.txt").get().asFile
         options.parentFile.mkdirs()
         options.writeText("soundCategory_master:0.0\npauseOnLostFocus:false\n")
+        copy {
+            from("src/test/resources/config-1.2.3.json")
+            into("build/client-checks/config/togglesprint")
+            rename { "config.json" }
+        }
     }
     doLast {
         check(result.get().asFile.readText().startsWith("PASS")) { "Client checks failed: ${result.get().asFile.readText()}" }

@@ -5,66 +5,83 @@ import com.google.gson.JsonParser
 import io.github.brainage04.togglesprint.config.ToggleSprintConfig
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-class ConfigUpdaterMigratorTest {
+class ConfigManagerTest {
     @Test
-    fun `version one parity controls migrate to amount and CPS format`() {
-        val keystrokes = JsonObject().apply { addProperty("showCps", true) }
-        val parity = JsonObject().apply {
-            addProperty("fullbright", true)
-            add("keystrokes", keystrokes)
-        }
-        val config = JsonObject().apply {
-            addProperty("lastVersion", 1)
-            add("brainageHudParity", parity)
-        }
+    fun `a config saved by 1_0_0 loads and saves without a change`() {
+        val saved = resource("config-1.0.0.json").trim()
 
-        val migrated = ConfigUpdaterMigrator.fixConfig(config)
-        val migratedParity = migrated.getAsJsonObject("brainageHudParity")
-        val fullbright = migratedParity.getAsJsonPrimitive("fullbright")
-        val cpsFormat = migratedParity.getAsJsonObject("keystrokes").getAsJsonPrimitive("clicksPerSecondFormat")
-
-        assertEquals(ConfigUpdaterMigrator.CONFIG_VERSION, migrated.get("lastVersion").asInt)
-        assertTrue(fullbright.isNumber)
-        assertEquals(1.0f, fullbright.asFloat)
-        assertEquals(3, cpsFormat.asInt)
+        assertEquals(saved, ConfigManager.gson.toJson(read(saved)))
     }
 
     @Test
-    fun `version two chunk coordinate toggle migrates to chunk position`() {
-        val position = JsonObject().apply { addProperty("showChunkCoordinates", true) }
-        val guiElements = JsonObject().apply { add("positionTracker", position) }
-        val config = JsonObject().apply {
-            addProperty("lastVersion", 2)
-            add("guiElements", guiElements)
-        }
-
-        val migrated = ConfigUpdaterMigrator.fixConfig(config)
-        val migratedPosition = migrated.getAsJsonObject("guiElements").getAsJsonObject("positionTracker")
-
-        assertEquals(ConfigUpdaterMigrator.CONFIG_VERSION, migrated.get("lastVersion").asInt)
-        assertTrue(migratedPosition.get("showChunkPosition").asBoolean)
+    fun `an empty config object loads as the defaults`() {
+        assertEquals(ConfigManager.gson.toJson(ToggleSprintConfig()), ConfigManager.gson.toJson(read("{}")))
     }
 
     @Test
-    fun `version three primary colour dropdown migrates to the same RGB text colour`() {
-        val globalGuiSettings = JsonObject().apply { addProperty("primaryColour", 6) } // Aqua, §b
-        val config = JsonObject().apply {
-            addProperty("lastVersion", 3)
-            add("globalGuiSettings", globalGuiSettings)
+    fun `a broken config is an error instead of a silent reset`() {
+        for (broken in listOf("", "null", "[]", "{\"guiElements\": {", "{\"guiElements\": 3, \"lastVersion\": 5}")) {
+            assertFails(broken) { read(broken) }
         }
+    }
 
-        val migrated = ConfigUpdaterMigrator.fixConfig(config)
+    @Test
+    fun `a config saved by a newer version is refused`() {
+        assertFails { read("{\"lastVersion\": 6}") }
+    }
 
-        assertEquals("0:255:85:255:255", migrated.getAsJsonObject("globalGuiSettings").get("textColour").asString)
+    @Test
+    fun `a config saved by 1_2_3 keeps its settings`() {
+        val config = load(resource("config-1.2.3.json"))
+        val guiElements = config.getAsJsonObject("guiElements")
+        val position = guiElements.getAsJsonObject("positionTracker")
+        val network = guiElements.getAsJsonObject("networkTracker")
+        val dateTime = guiElements.getAsJsonObject("realTimeTracker")
+        val inventory = config.getAsJsonObject("inventoryTrackers")
+
+        assertFalse(config.getAsJsonObject("toggleMovementKeys").getAsJsonObject("toggleSprint").get("defaultState").asBoolean)
+        assertEquals("0:255:85:255:255", config.getAsJsonObject("globalGuiSettings").get("textColour").asString)
+        assertEquals(3, config.getAsJsonObject("globalGuiSettings").get("paddingInPixels").asInt)
+        assertEquals(25.0, position.getAsJsonObject("coreSettings").get("x").asDouble)
+        assertEquals(4, position.get("positionDecimalPlaces").asInt)
+        assertFalse(position.get("cCounter").asBoolean)
+        assertFalse(position.get("showRotation").asBoolean)
+        assertEquals(40.0, network.getAsJsonObject("coreSettings").get("y").asDouble)
+        assertTrue(network.get("showPing").asBoolean)
+        assertFalse(network.get("showTps").asBoolean)
+        assertTrue(dateTime.get("showTime").asBoolean)
+        assertFalse(dateTime.get("twelveHourFormat").asBoolean)
+        assertFalse(dateTime.get("showDate").asBoolean)
+        assertEquals("[4,0]", inventory.getAsJsonObject("equipmentTracker").getAsJsonArray("itemTypes").toString())
+        assertFalse(inventory.getAsJsonObject("projectileTracker").get("showArrows").asBoolean)
+        assertTrue(inventory.getAsJsonObject("projectileTracker").get("showSnowballs").asBoolean)
+        assertFalse(inventory.getAsJsonObject("foodTracker").get("showSlotCounts").asBoolean)
+    }
+
+    @Test
+    fun `version one parity controls become an amount and a CPS format`() {
+        val parity = load("""{"brainageHudParity": {"fullbright": true, "keystrokes": {"showCps": true}}, "lastVersion": 1}""")
+            .getAsJsonObject("brainageHudParity")
+
+        assertEquals(1.0f, parity.get("fullbright").asFloat)
+        assertEquals(3, parity.getAsJsonObject("keystrokes").get("clicksPerSecondFormat").asInt)
+    }
+
+    @Test
+    fun `version two chunk coordinate toggle becomes the chunk position`() {
+        val config = load("""{"guiElements": {"positionTracker": {"showChunkCoordinates": false}}, "lastVersion": 2}""")
+
+        assertFalse(config.getAsJsonObject("guiElements").getAsJsonObject("positionTracker").get("showChunkPosition").asBoolean)
     }
 
     @Test
     fun `version four elements merge into the Network and Position HUDs with renamed options`() {
-        val migrated = ConfigUpdaterMigrator.fixConfig(JsonParser().parse(VERSION_FOUR_CONFIG).asJsonObject)
+        val migrated = load(VERSION_FOUR_CONFIG)
         val guiElements = migrated.getAsJsonObject("guiElements")
         val position = guiElements.getAsJsonObject("positionTracker")
         val network = guiElements.getAsJsonObject("networkTracker")
@@ -72,7 +89,7 @@ class ConfigUpdaterMigratorTest {
         val parity = migrated.getAsJsonObject("brainageHudParity")
         val projectile = migrated.getAsJsonObject("inventoryTrackers").getAsJsonObject("projectileTracker")
 
-        assertEquals(5, migrated.get("lastVersion").asInt)
+        assertEquals(CURRENT_VERSION, migrated.get("lastVersion").asInt)
 
         // the rotation element's settings join the position HUD; the direction carries the rotation
         assertEquals(6, position.get("positionDecimalPlaces").asInt)
@@ -113,12 +130,10 @@ class ConfigUpdaterMigratorTest {
         assertNull(dateTime.get("timeFormat"))
         assertNull(projectile.get("itemTypes"))
 
-        // options the old config lacks keep their defaults once loaded
-        val config = ConfigManager.gson.fromJson(migrated, ToggleSprintConfig::class.java)
-        assertTrue(config.guiElements.positionTracker.showPosition)
-        assertEquals(10, config.guiElements.networkTracker.updatePingTickInterval)
-        assertEquals(40.0, config.guiElements.networkTracker.coreSettings.y)
-        assertTrue(config.guiElements.motionTracker.showAxes)
+        // options the old config lacks keep their defaults
+        assertTrue(position.get("showPosition").asBoolean)
+        assertEquals(10, network.get("updatePingTickInterval").asInt)
+        assertTrue(guiElements.getAsJsonObject("motionTracker").get("showAxes").asBoolean)
     }
 
     @Test
@@ -127,14 +142,25 @@ class ConfigUpdaterMigratorTest {
         val guiElements = config.getAsJsonObject("guiElements")
         guiElements.getAsJsonObject("tpsTracker").getAsJsonObject("coreSettings").addProperty("isEnabled", false)
 
-        val network = ConfigUpdaterMigrator.fixConfig(config).getAsJsonObject("guiElements").getAsJsonObject("networkTracker")
+        val network = load(config.toString()).getAsJsonObject("guiElements").getAsJsonObject("networkTracker")
 
         assertFalse(network.getAsJsonObject("coreSettings").get("isEnabled").asBoolean)
         assertTrue(network.get("showPing").asBoolean)
         assertTrue(network.get("showTps").asBoolean)
     }
 
+    private fun load(saved: String): JsonObject = ConfigManager.gson.toJsonTree(read(saved)).asJsonObject
+
+    private fun read(saved: String): ToggleSprintConfig {
+        val upgraded = ConfigUpdaterMigrator.fixConfig(ConfigManager.gson.fromJson(saved, JsonObject::class.java))
+        return ConfigManager.gson.fromJson(upgraded, ToggleSprintConfig::class.java)
+    }
+
+    private fun resource(name: String) = javaClass.getResource("/$name")!!.readText()
+
     private companion object {
+        const val CURRENT_VERSION = 5
+
         /** A version 4 config as saved by 1.2.3, with some options changed from their defaults. */
         const val VERSION_FOUR_CONFIG = """
         {
