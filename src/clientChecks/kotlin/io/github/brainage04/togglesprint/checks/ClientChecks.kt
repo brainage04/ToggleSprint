@@ -258,11 +258,14 @@ class ClientChecks {
     }
 
     private fun finish(failure: Throwable?) {
-        val result = if (failure == null) "PASS (${passed.size} scenarios)\n${passed.joinToString("\n")}" else "FAIL at stage $stage\n${failure.stackTraceToString()}"
+        val lastStage = stage
         stage = -1
-        File(Minecraft.getMinecraft().mcDataDir, "result.txt").writeText(result)
         failure?.printStackTrace()
-        quitWorld()
+        val quitFailure = runCatching { quitWorld() }.exceptionOrNull()
+        quitFailure?.printStackTrace()
+        val outcome = failure ?: quitFailure
+        val result = if (outcome == null) "PASS (${passed.size} scenarios)\n${passed.joinToString("\n")}" else "FAIL at stage $lastStage\n${outcome.stackTraceToString()}"
+        File(Minecraft.getMinecraft().mcDataDir, "result.txt").writeText(result)
         Minecraft.getMinecraft().shutdown()
     }
 
@@ -270,12 +273,15 @@ class ClientChecks {
     // and a server that has left its loop but is not yet marked stopped never runs the task. Once stopped, it runs inline.
     private fun quitWorld() {
         val minecraft = Minecraft.getMinecraft()
-        minecraft.theWorld?.sendQuittingDisconnectingPacket()
+        val world = minecraft.theWorld
         val server = minecraft.integratedServer
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SERVER_STOP_TIMEOUT_SECONDS)
-        while (server != null && !server.isServerStopped) {
-            check(System.nanoTime() < deadline) { "Integrated server did not stop within $SERVER_STOP_TIMEOUT_SECONDS s" }
-            Thread.sleep(SERVER_STOP_POLL_MILLIS)
+        if (world != null && server != null) {
+            world.sendQuittingDisconnectingPacket()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SERVER_STOP_TIMEOUT_SECONDS)
+            while (!server.isServerStopped) {
+                check(System.nanoTime() < deadline) { "Integrated server did not stop within $SERVER_STOP_TIMEOUT_SECONDS s" }
+                Thread.sleep(SERVER_STOP_POLL_MILLIS)
+            }
         }
         minecraft.loadWorld(null)
     }
