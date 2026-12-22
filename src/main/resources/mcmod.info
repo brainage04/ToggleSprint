@@ -2,7 +2,7 @@
   {
     "modid": "${modid}",
     "name": "ToggleSprint",
-    "description": "ToggleSprint adds toggle sprint and sneak, HUD elements, waypoints and enchantment tools.",
+    "description": "Adds toggle sprint and sneak, HUD elements, waypoints and enchantment info",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "https://github.com/brainage04/ToggleSprint",
