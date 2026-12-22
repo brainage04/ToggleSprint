@@ -28,6 +28,7 @@ import net.minecraftforge.fml.common.gameevent.InputEvent
 import net.minecraftforge.fml.common.gameevent.TickEvent
 import org.lwjgl.input.Keyboard
 import java.io.File
+import java.util.concurrent.TimeUnit
 
 /** A test-only Forge mod, never included in the shipped jar. */
 @Mod(modid = "togglesprint_client_checks", name = "Toggle Sprint client checks", version = "test",
@@ -114,8 +115,7 @@ class ClientChecks {
                 }
                 6 -> if (stageTicks > 2) {
                     // Drain scheduled packets while the integrated server is still running.
-                    minecraft.theWorld.sendQuittingDisconnectingPacket()
-                    minecraft.loadWorld(null)
+                    quitWorld()
                     check(firstWorldLight.contentEquals(originalLight)) { "World unload left the light override applied" }
                     pass("World unload restores the old dimension light table")
                     ToggleSprintMain.config.brainageHudParity.fullbright = 0f
@@ -258,12 +258,36 @@ class ClientChecks {
     }
 
     private fun finish(failure: Throwable?) {
-        val result = if (failure == null) "PASS (${passed.size} scenarios)\n${passed.joinToString("\n")}" else "FAIL at stage $stage\n${failure.stackTraceToString()}"
+        val lastStage = stage
         stage = -1
-        File(Minecraft.getMinecraft().mcDataDir, "result.txt").writeText(result)
         failure?.printStackTrace()
-        Minecraft.getMinecraft().theWorld?.sendQuittingDisconnectingPacket()
-        Minecraft.getMinecraft().loadWorld(null)
+        val quitFailure = runCatching { quitWorld() }.exceptionOrNull()
+        quitFailure?.printStackTrace()
+        val outcome = failure ?: quitFailure
+        val result = if (outcome == null) "PASS (${passed.size} scenarios)\n${passed.joinToString("\n")}" else "FAIL at stage $lastStage\n${outcome.stackTraceToString()}"
+        File(Minecraft.getMinecraft().mcDataDir, "result.txt").writeText(result)
         Minecraft.getMinecraft().shutdown()
+    }
+
+    // loadWorld(null) blocks on a task it queues to the integrated server. The disconnect makes that server stop by itself,
+    // and a server that has left its loop but is not yet marked stopped never runs the task. Once stopped, it runs inline.
+    private fun quitWorld() {
+        val minecraft = Minecraft.getMinecraft()
+        val world = minecraft.theWorld
+        val server = minecraft.integratedServer
+        if (world != null && server != null) {
+            world.sendQuittingDisconnectingPacket()
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SERVER_STOP_TIMEOUT_SECONDS)
+            while (!server.isServerStopped) {
+                check(System.nanoTime() < deadline) { "Integrated server did not stop within $SERVER_STOP_TIMEOUT_SECONDS s" }
+                Thread.sleep(SERVER_STOP_POLL_MILLIS)
+            }
+        }
+        minecraft.loadWorld(null)
+    }
+
+    private companion object {
+        const val SERVER_STOP_TIMEOUT_SECONDS = 30L
+        const val SERVER_STOP_POLL_MILLIS = 10L
     }
 }
