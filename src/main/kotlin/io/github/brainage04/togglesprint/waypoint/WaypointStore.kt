@@ -1,22 +1,17 @@
 package io.github.brainage04.togglesprint.waypoint
 
 import io.github.brainage04.togglesprint.ToggleSprintMain
-import io.github.brainage04.togglesprint.util.ChatFeedback
-import io.github.brainage04.togglesprint.util.ConfigUtils
 import io.github.brainage04.togglesprint.util.replaceFile
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonParseException
 import com.google.gson.reflect.TypeToken
 import net.minecraft.client.Minecraft
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent
-import net.minecraftforge.fml.common.gameevent.TickEvent
 import java.io.File
 import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.util.Locale
-import kotlin.math.floor
 
 /**
  * The user's waypoints, kept per world in `config/togglesprint/waypoints.json`. A world is a
@@ -34,17 +29,7 @@ object WaypointStore {
     /** The current world's waypoints, or null outside a world. The list is live. */
     fun current(): MutableList<Waypoint>? {
         val key = currentWorldKey() ?: return null
-        val list = load().getOrPut(key) { ArrayList() }
-        importLegacyWaypoints(list)
-        return list
-    }
-
-    /** Imports the old waypoint list as soon as a world is joined, whether or not waypoints are shown. */
-    @SubscribeEvent
-    fun onTick(event: TickEvent.ClientTickEvent) {
-        if (event.phase != TickEvent.Phase.END || Minecraft.getMinecraft().thePlayer == null) return
-        if (ConfigUtils.brainageHudParity.waypoints.entries.isNullOrEmpty()) return
-        current()
+        return load().getOrPut(key) { ArrayList() }
     }
 
     fun currentWorldKey(): String? {
@@ -81,31 +66,6 @@ object WaypointStore {
 
     /** Cycles through a palette so that consecutive waypoints are told apart. */
     fun nextColour(waypoints: List<Waypoint>): Int = colours[waypoints.size % colours.size]
-
-    /**
-     * Moves the waypoints of the old config list (which had no world) into [list], the first world
-     * joined after updating, then clears the old list. Needs a player to report the import to.
-     */
-    private fun importLegacyWaypoints(list: MutableList<Waypoint>) {
-        if (Minecraft.getMinecraft().thePlayer == null) return
-        val legacy = ConfigUtils.brainageHudParity.waypoints.entries ?: return
-        if (legacy.isEmpty()) return
-
-        var imported = 0
-        for (old in legacy) {
-            val name = old.name?.trim().orEmpty()
-            if (name.isEmpty() || find(list, name) != null) continue
-            if (!old.x.isFinite() || !old.y.isFinite() || !old.z.isFinite()) continue
-            list.add(Waypoint(name, floor(old.x).toInt(), floor(old.y).toInt(), floor(old.z).toInt(), old.dimension, nextColour(list)))
-            imported++
-        }
-        legacy.clear()
-        save()
-        ToggleSprintMain.configManager.save()
-        if (imported > 0) {
-            ChatFeedback.success("Moved $imported waypoint${if (imported == 1) "" else "s"} from the old waypoint list into this world. See /waypoints.")
-        }
-    }
 
     private fun load(): MutableMap<String, MutableList<Waypoint>> {
         worlds?.let { return it }
