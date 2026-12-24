@@ -26,13 +26,13 @@ ToggleSprint's source: https://github.com/brainage04/ToggleSprint
 
 You may modify ToggleSprint for this, and reverse engineer it to debug your changes.
 
-Kotlin standard library 2.3.10
+Kotlin standard library 2.5.0
 ==============================
 
 Copyright 2010-2024 JetBrains s.r.o and respective authors and developers
 
 Licence: Apache License 2.0, licenses/Apache-2.0
-Source:  https://github.com/JetBrains/kotlin/tree/v2.3.10
+Source:  https://github.com/JetBrains/kotlin/tree/v2.5.0
 
 The build moves its classes from kotlin to io.github.brainage04.togglesprint.deps.kotlin.
 It includes code from:
