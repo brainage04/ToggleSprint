@@ -9,7 +9,6 @@ import io.github.moulberry.moulconfig.annotations.ConfigOption;
 import io.github.moulberry.moulconfig.annotations.ConfigEditorColour;
 import io.github.moulberry.moulconfig.annotations.ConfigEditorText;
 
-
 public class BrainageHudParity {
     @Expose
     @ConfigOption(name = "Fishing HUD", desc = "Shows the active cast's fish, treasure and junk chances.")
