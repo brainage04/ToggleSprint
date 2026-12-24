@@ -8,7 +8,7 @@ plugins {
     id("gg.essential.loom") version "1.15.50"
     id("dev.architectury.architectury-pack200") version "0.1.3"
     id("com.gradleup.shadow") version "9.6.1"
-    kotlin("jvm") version "2.3.10"
+    kotlin("jvm") version "2.5.0"
 }
 
 //Constants:
@@ -60,7 +60,7 @@ dependencies {
     devenvMod(variantOf(libs.moulconfig) { classifier("test") })
 
     // bundled and relocated (see shadowJar) so it cannot clash with other mods' Kotlin
-    shadowImpl("org.jetbrains.kotlin:kotlin-stdlib:2.3.10") {
+    shadowImpl("org.jetbrains.kotlin:kotlin-stdlib:2.5.0") {
         exclude(group = "org.jetbrains", module = "annotations")
     }
     testImplementation(kotlin("test-junit5"))
