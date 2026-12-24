@@ -13,10 +13,10 @@ import kotlin.test.assertTrue
 
 class ConfigManagerTest {
     @Test
-    fun `a config saved by 1_0_0 loads and saves without a change`() {
+    fun `a config saved by 1_0_0 only loses its empty list of old waypoints`() {
         val saved = resource("config-1.0.0.json").trim()
 
-        assertEquals(saved, ConfigManager.gson.toJson(read(saved)))
+        assertEquals(saved.replaceFirst(",\n      \"entries\": []", ""), ConfigManager.gson.toJson(read(saved)))
     }
 
     @Test

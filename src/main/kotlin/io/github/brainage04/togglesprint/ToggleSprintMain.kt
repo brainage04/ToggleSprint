@@ -4,7 +4,6 @@ import io.github.brainage04.togglesprint.command.CommandManager
 import io.github.brainage04.togglesprint.command.EnchantCommands
 import io.github.brainage04.togglesprint.waypoint.WaypointRenderer
 import io.github.brainage04.togglesprint.waypoint.WaypointsCommand
-import io.github.brainage04.togglesprint.waypoint.WaypointStore
 import io.github.brainage04.togglesprint.config.manager.ConfigManager
 import io.github.brainage04.togglesprint.config.ToggleSprintConfig
 import io.github.brainage04.togglesprint.event.ClientTickEventTracker
@@ -93,7 +92,6 @@ class ToggleSprintMain {
             ReachHud,
             WaypointRenderer,
             WaypointsCommand,
-            WaypointStore,
         )
     }
 

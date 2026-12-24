@@ -9,9 +9,6 @@ import io.github.moulberry.moulconfig.annotations.ConfigOption;
 import io.github.moulberry.moulconfig.annotations.ConfigEditorColour;
 import io.github.moulberry.moulconfig.annotations.ConfigEditorText;
 
-import java.util.ArrayList;
-import java.util.List;
-
 public class BrainageHudParity {
     @Expose
     @ConfigOption(name = "Fishing HUD", desc = "Shows the active cast's fish, treasure and junk chances.")
@@ -176,17 +173,5 @@ public class BrainageHudParity {
         public boolean alwaysShowNames = false;
         @Expose @ConfigOption(name = "Label Scale Percent", desc = "In percent.") @ConfigEditorSlider(minValue = 50, maxValue = 200, minStep = 1)
         public int labelScalePercent = 100;
-
-        /** The old waypoint list, which had no world. Moved into the first world joined, then emptied. */
-        @Expose
-        public List<Waypoint> entries = new ArrayList<>();
-    }
-
-    public static class Waypoint {
-        @Expose public String name = "Waypoint";
-        @Expose public double x;
-        @Expose public double y;
-        @Expose public double z;
-        @Expose public int dimension;
     }
 }
