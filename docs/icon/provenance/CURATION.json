@@ -1,7 +1,7 @@
 {
   "mod": "ToggleSprint",
   "source_folder": "round3/blender-h",
-  "source_folder_absolute": "/home/thomas/01_TM/Coding/Websites/brainage04.github.io/.local-icon-variants/round3/blender-h",
+  "source_folder_absolute": "<local-icon-variants>/round3/blender-h",
   "icon_source": "blender-h/toggle-sprint-2.png",
   "icon_sha256_source": "6c082fede726e89e94eb1200fc338d07aed7961aa161ac91ea7de763e70aafc0",
   "icon_sha256_copy": "6c082fede726e89e94eb1200fc338d07aed7961aa161ac91ea7de763e70aafc0",
